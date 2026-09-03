@@ -22,12 +22,12 @@ const polaroids: Array<{
   left?: string;
   right?: string;
 }> = [
-    { src: "/photos/proposal.jpg", rotate: "-8deg", top: "2%", left: "-8%" },
-    { src: "/photos/engagement.jpeg", rotate: "9deg", top: "1%", right: "-9%" },
-    { src: "/photos/photoshoot_2.jpg", rotate: "-5deg", top: "35%", left: "-8%" },
-    { src: "/photos/piano.jpeg", rotate: "5deg", top: "33%", right: "-8%" },
-    { src: "/photos/chalet.jpg", rotate: "8deg", bottom: "5%", left: "-7%" },
-    { src: "/photos/photoshoot.jpeg", rotate: "-8deg", bottom: "6%", right: "-6%" },
+    { src: "/photos/proposalx.jpg", rotate: "-8deg", top: "2%", left: "-8%" },
+    { src: "/photos/engagementx.jpeg", rotate: "9deg", top: "1%", right: "-9%" },
+    { src: "/photos/photoshoot_2x.jpg", rotate: "-5deg", top: "35%", left: "-8%" },
+    { src: "/photos/pianox.jpeg", rotate: "5deg", top: "33%", right: "-8%" },
+    { src: "/photos/chaletx.jpg", rotate: "8deg", bottom: "5%", left: "-7%" },
+    { src: "/photos/photoshootx.jpeg", rotate: "-8deg", bottom: "6%", right: "-6%" },
   ];
 
 function isStandaloneMode() {
