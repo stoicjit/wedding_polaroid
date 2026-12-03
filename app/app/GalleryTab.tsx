@@ -47,7 +47,7 @@ type SwipePoint = {
 };
 
 const ROTATIONS = ["-1.5deg", "1.2deg", "-2deg", "1.8deg", "-1deg", "2.2deg"];
-const PAGE_SIZE = 24;
+const PAGE_SIZE = 12;
 const SORT_OPTIONS: Array<{ value: SortOrder }> = [
   { value: "desc" },
   { value: "asc" },
@@ -310,7 +310,7 @@ export default function GalleryTab() {
       },
       {
         root,
-        rootMargin: "250px 0px",
+        rootMargin: "700px 0px",
         threshold: 0,
       },
     );
@@ -648,7 +648,6 @@ export default function GalleryTab() {
                         fill
                         className={styles.polaroidImgFill}
                         sizes="140px"
-                        unoptimized
                       />
                     ) : (
                       <div className={styles.polaroidPlaceholder}>
@@ -759,7 +758,6 @@ export default function GalleryTab() {
                   fill
                   className={styles.polaroidImgFill}
                   sizes="100vw"
-                  unoptimized
                 />
               ) : (
                 <i

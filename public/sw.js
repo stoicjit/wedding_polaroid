@@ -16,12 +16,18 @@ self.addEventListener("fetch", (event) => {
   }
 
   const requestUrl = new URL(event.request.url);
+  const isNextOptimizedPhoto =
+    requestUrl.origin === self.location.origin &&
+    requestUrl.pathname === "/_next/image";
   const isFirebasePhoto =
     event.request.destination === "image" &&
     (requestUrl.hostname === "firebasestorage.googleapis.com" ||
       requestUrl.hostname === "storage.googleapis.com");
 
-  if (isFirebasePhoto) {
+  if (
+    event.request.destination === "image" &&
+    (isNextOptimizedPhoto || isFirebasePhoto)
+  ) {
     let cacheWrite = Promise.resolve();
     const responsePromise = (async () => {
       const cache = await caches.open(PHOTO_CACHE);
