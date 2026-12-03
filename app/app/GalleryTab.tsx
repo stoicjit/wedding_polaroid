@@ -28,6 +28,7 @@ import styles from "./gallery.module.css";
 export type Photo = {
   id: string;
   src: string;
+  thumbnailSrc?: string;
   name: string;
   note: string;
   time: string;
@@ -66,6 +67,13 @@ function resolvePhotoUrl(data: Record<string, unknown>) {
     | undefined;
 }
 
+function resolveThumbnailUrl(data: Record<string, unknown>) {
+  const candidates = [data.thumbnailUrl, data.thumbnailURL, data.thumbUrl];
+  return candidates.find((value) => typeof value === "string" && value.trim()) as
+    | string
+    | undefined;
+}
+
 function resolvePhotoTime(data: Record<string, unknown>) {
   const value = data.createdAt;
 
@@ -91,6 +99,23 @@ function resolvePhotoTime(data: Record<string, unknown>) {
   return "";
 }
 
+function resolvePhotoTimestamp(value: unknown): number | undefined {
+  if (typeof value === "number") {
+    return value;
+  }
+
+  if (value && typeof value === "object" && "toDate" in value) {
+    return (value as Timestamp).toDate().getTime();
+  }
+
+  if (typeof value === "string" && value.trim()) {
+    const timestamp = Date.parse(value);
+    return Number.isNaN(timestamp) ? undefined : timestamp;
+  }
+
+  return undefined;
+}
+
 function toPhoto(
   docSnapshot: QueryDocumentSnapshot<DocumentData>,
 ): Photo | null {
@@ -104,12 +129,13 @@ function toPhoto(
   return {
     id: docSnapshot.id,
     src,
+    thumbnailSrc: resolveThumbnailUrl(data),
     name:
       typeof data.name === "string" && data.name.trim() ? data.name : "Guest",
     note:
       typeof data.note === "string" && data.note.trim() ? data.note : "",
     time: resolvePhotoTime(data),
-    createdAt: typeof data.createdAt === "number" ? data.createdAt : undefined,
+    createdAt: resolvePhotoTimestamp(data.createdAt),
     ownerUid:
       typeof data.ownerUid === "string" && data.ownerUid.trim()
         ? data.ownerUid
@@ -141,6 +167,7 @@ export default function GalleryTab() {
   const photoCardRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const swipeStartRef = useRef<SwipePoint | null>(null);
   const pendingForwardAdvanceRef = useRef<number | null>(null);
+  const localSortChangeRef = useRef(false);
   const searchTerm = query.trim().toLowerCase();
 
   const sortLabel =
@@ -170,6 +197,11 @@ export default function GalleryTab() {
   }, []);
 
   useEffect(() => {
+    if (localSortChangeRef.current) {
+      localSortChangeRef.current = false;
+      return;
+    }
+
     let cancelled = false;
 
     async function loadInitialPhotos() {
@@ -385,6 +417,36 @@ export default function GalleryTab() {
     return name === "Guest" ? t("guest") : name;
   }
 
+  function changeSortOrder(nextSortOrder: SortOrder) {
+    if (nextSortOrder === sortOrder) {
+      setSortMenuOpen(false);
+      return;
+    }
+
+    setSortMenuOpen(false);
+    setSelectedIndex(null);
+    setViewerMode("photos");
+    setViewerTransition(null);
+    pendingForwardAdvanceRef.current = null;
+
+    if (!searchTerm && !hasMore && photos.length > 1) {
+      const direction = nextSortOrder === "asc" ? 1 : -1;
+      setPhotos((currentPhotos) =>
+        [...currentPhotos].sort((a, b) => {
+          const timeDifference = (a.createdAt ?? 0) - (b.createdAt ?? 0);
+          return timeDifference === 0
+            ? a.id.localeCompare(b.id) * direction
+            : timeDifference * direction;
+        }),
+      );
+      localSortChangeRef.current = true;
+      setSortOrder(nextSortOrder);
+      return;
+    }
+
+    setSortOrder(nextSortOrder);
+  }
+
   function isSwipeExcludedTarget(target: EventTarget | null) {
     if (!(target instanceof HTMLElement)) {
       return false;
@@ -531,8 +593,7 @@ export default function GalleryTab() {
                     sortOrder === option.value ? styles.sortOptionActive : ""
                   }`}
                   onClick={() => {
-                    setSortOrder(option.value);
-                    setSortMenuOpen(false);
+                    changeSortOrder(option.value);
                   }}
                   role="menuitem"
                 >
@@ -549,7 +610,7 @@ export default function GalleryTab() {
       </div>
 
       <div className={styles.galleryScroll} ref={galleryScrollRef}>
-        {isLoading ? (
+        {isLoading && filtered.length === 0 ? (
           <div className={styles.emptyState}>
             <p>{t("gallery.loadingPhotos")}</p>
           </div>
@@ -582,7 +643,7 @@ export default function GalleryTab() {
                   <div className={styles.polaroidImg}>
                     {photo.src ? (
                       <Image
-                        src={photo.src}
+                        src={photo.thumbnailSrc || photo.src}
                         alt={`${t("gallery.photoBy")} ${displayName(photo.name)}`}
                         fill
                         className={styles.polaroidImgFill}

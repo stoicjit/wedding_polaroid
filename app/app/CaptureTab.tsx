@@ -33,6 +33,32 @@ async function canvasToBlob(canvas: HTMLCanvasElement) {
   });
 }
 
+async function createGalleryThumbnail(file: File): Promise<Blob | null> {
+  try {
+    const bitmap = await createImageBitmap(file);
+    try {
+      const maxDimension = 480;
+      const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+
+      const context = canvas.getContext("2d");
+      if (!context) return null;
+
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      return await new Promise<Blob | null>((resolve) => {
+        canvas.toBlob((blob) => resolve(blob), "image/jpeg", 0.76);
+      });
+    } finally {
+      bitmap.close();
+    }
+  } catch {
+    // Keep uploads working on browsers or formats that cannot be decoded here.
+    return null;
+  }
+}
+
 function formatText(template: string, replacements: Record<string, string>) {
   return Object.entries(replacements).reduce(
     (currentText, [key, replacement]) => currentText.replaceAll(`{${key}}`, replacement),
@@ -335,17 +361,34 @@ export default function CaptureTab() {
       }
 
       const safeFileName = selectedFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-      const filePath = `photos/${currentUid}/${Date.now()}-${safeFileName}`;
+      const uploadId = `${Date.now()}-${safeFileName}`;
+      const filePath = `photos/${currentUid}/${uploadId}`;
       const storageRef = ref(storage, filePath);
+      const thumbnailBlob = await createGalleryThumbnail(selectedFile);
 
       await uploadBytes(storageRef, selectedFile);
       const url = await getDownloadURL(storageRef);
+
+      let thumbnailUrl: string | undefined;
+      if (thumbnailBlob) {
+        try {
+          const thumbnailRef = ref(storage, `photos/${currentUid}/${uploadId}-thumb.jpg`);
+          await uploadBytes(thumbnailRef, thumbnailBlob, {
+            contentType: "image/jpeg",
+            cacheControl: "public,max-age=31536000,immutable",
+          });
+          thumbnailUrl = await getDownloadURL(thumbnailRef);
+        } catch {
+          // The original photo remains usable if thumbnail upload fails.
+        }
+      }
 
       await addDoc(collection(db, "photos"), {
         ownerUid: currentUid,
         name: guestName.trim() || "Guest",
         nameLower: (guestName.trim() || "Guest").toLowerCase(),
         url,
+        ...(thumbnailUrl ? { thumbnailUrl } : {}),
         note: trimmedNote,
         createdAt: serverTimestamp(),
       });
