@@ -37,7 +37,7 @@ export default function LanguageSelector() {
   ];
 
   return (
-    <div ref={containerRef} className="fixed right-4 top-4 z-[70]">
+    <div ref={containerRef} data-global-fab className="fixed right-4 top-4 z-[70]">
       <button
         type="button"
         aria-label={t("common.languageLabel")}

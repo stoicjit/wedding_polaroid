@@ -5,8 +5,9 @@ import CaptureTab from "./CaptureTab";
 import GalleryTab from "./GalleryTab";
 import styles from "./gallery.module.css";
 import { useI18n } from "@/components/I18nProvider";
+import Icon from "@/components/Icons";
 
-export type Tab = "capture" | "gallery";
+type Tab = "capture" | "gallery";
 
 export default function GalleryPage() {
   const [activeTab, setActiveTab] = useState<Tab>("capture");
@@ -20,7 +21,14 @@ export default function GalleryPage() {
       </div>
 
       <div className={styles.body}>
-        {activeTab === "capture" ? <CaptureTab /> : <GalleryTab />}
+        {/* Both tabs stay mounted so a draft photo, the gallery scroll position and loaded pages survive tab switches.
+            display: contents keeps the layout identical to rendering the tab directly. */}
+        <div style={{ display: activeTab === "capture" ? "contents" : "none" }}>
+          <CaptureTab active={activeTab === "capture"} />
+        </div>
+        <div style={{ display: activeTab === "gallery" ? "contents" : "none" }}>
+          <GalleryTab active={activeTab === "gallery"} />
+        </div>
       </div>
 
       <div className={styles.tabs}>
@@ -30,7 +38,7 @@ export default function GalleryPage() {
           onClick={() => setActiveTab("capture")}
         >
           <span className={styles.tabIcon}>
-            <i className="ti ti-camera" aria-hidden="true" />
+            <Icon name="camera" />
           </span>
           <span className={styles.tabLabel}>{t("tabs.capture")}</span>
         </button>
@@ -40,7 +48,7 @@ export default function GalleryPage() {
           onClick={() => setActiveTab("gallery")}
         >
           <span className={styles.tabIcon}>
-            <i className="ti ti-layout-grid" aria-hidden="true" />
+            <Icon name="grid" />
           </span>
           <span className={styles.tabLabel}>{t("tabs.gallery")}</span>
         </button>

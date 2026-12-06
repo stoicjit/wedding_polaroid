@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import {
-  Allura,
   Cormorant_Garamond,
   DM_Sans,
   Great_Vibes,
@@ -29,12 +28,6 @@ const imperialScript = Imperial_Script({
   subsets: ["latin"],
   weight: "400",
   variable: "--font-imperial-script",
-});
-
-const allura = Allura({
-  subsets: ["latin"],
-  weight: "400",
-  variable: "--font-allura",
 });
 
 const parisienne = Parisienne({
@@ -87,19 +80,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${cormorantGaramond.variable} ${dmSans.variable} ${imperialScript.variable} ${allura.variable} ${parisienne.variable} ${greatVibes.variable} ${permanentMarker.variable}`}
+      className={`${cormorantGaramond.variable} ${dmSans.variable} ${imperialScript.variable} ${parisienne.variable} ${greatVibes.variable} ${permanentMarker.variable}`}
     >
-      <head>
-        <link
-          rel="stylesheet"
-          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
-        />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&icon_names=photo_library&display=swap"
-        />
-      </head>
       <body>
         <ServiceWorkerRegistrar />
         <I18nProvider>

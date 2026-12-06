@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useI18n } from "@/components/I18nProvider";
+import Icon from "@/components/Icons";
 
 export default function InfoDialog() {
   const { t } = useI18n();
@@ -26,9 +27,10 @@ export default function InfoDialog() {
         type="button"
         aria-label={t("common.infoLabel")}
         onClick={() => setOpen(true)}
+        data-global-fab
         className="fixed left-4 top-4 z-[70] flex h-10 w-10 items-center justify-center rounded-full bg-[#faf7f2] text-[#9a7a58] shadow-none transition hover:bg-[#f4ede4] hover:text-[#b87333] focus:outline-none focus:ring-2 focus:ring-[#e2d0b8]/70"
       >
-        <i className="bi bi-info-circle text-[18px] leading-none" aria-hidden="true" />
+        <Icon name="info" className="text-[20px]" />
       </button>
 
       {open ? (

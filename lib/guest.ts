@@ -1,9 +1,30 @@
 import { useSyncExternalStore } from "react";
 
-export const GUEST_NAME_KEY = "guestName";
+const GUEST_NAME_KEY = "guestName";
 const GUEST_NAME_EVENT = "guestnamechange";
-export const GUEST_ONBOARDING_KEY = "guestOnboardingComplete";
+const GUEST_ONBOARDING_KEY = "guestOnboardingComplete";
 const GUEST_ONBOARDING_EVENT = "guestonboardingchange";
+
+// Re-renders subscribers when the value changes in this tab (custom event)
+// or in another tab (native "storage" event).
+function createSubscribe(eventName: string) {
+  return (onStoreChange: () => void) => {
+    if (typeof window === "undefined") {
+      return () => {};
+    }
+
+    window.addEventListener("storage", onStoreChange);
+    window.addEventListener(eventName, onStoreChange);
+
+    return () => {
+      window.removeEventListener("storage", onStoreChange);
+      window.removeEventListener(eventName, onStoreChange);
+    };
+  };
+}
+
+const subscribeGuestName = createSubscribe(GUEST_NAME_EVENT);
+const subscribeGuestOnboarding = createSubscribe(GUEST_ONBOARDING_EVENT);
 
 export function loadGuestName() {
   if (typeof window === "undefined") {
@@ -22,28 +43,11 @@ export function saveGuestName(name: string) {
   window.dispatchEvent(new Event(GUEST_NAME_EVENT));
 }
 
-function subscribeGuestName(onStoreChange: () => void) {
-  if (typeof window === "undefined") {
-    return () => {};
-  }
-
-  const handleStorage = () => onStoreChange();
-  const handleGuestNameChange = () => onStoreChange();
-
-  window.addEventListener("storage", handleStorage);
-  window.addEventListener(GUEST_NAME_EVENT, handleGuestNameChange);
-
-  return () => {
-    window.removeEventListener("storage", handleStorage);
-    window.removeEventListener(GUEST_NAME_EVENT, handleGuestNameChange);
-  };
-}
-
 export function useGuestName() {
   return useSyncExternalStore(subscribeGuestName, loadGuestName, () => "");
 }
 
-export function loadGuestOnboardingComplete() {
+function loadGuestOnboardingComplete() {
   if (typeof window === "undefined") {
     return false;
   }
@@ -51,33 +55,13 @@ export function loadGuestOnboardingComplete() {
   return localStorage.getItem(GUEST_ONBOARDING_KEY) === "true";
 }
 
-export function saveGuestOnboardingComplete(completed = true) {
+export function saveGuestOnboardingComplete() {
   if (typeof window === "undefined") {
     return;
   }
 
-  localStorage.setItem(GUEST_ONBOARDING_KEY, completed ? "true" : "false");
+  localStorage.setItem(GUEST_ONBOARDING_KEY, "true");
   window.dispatchEvent(new Event(GUEST_ONBOARDING_EVENT));
-}
-
-function subscribeGuestOnboarding(onStoreChange: () => void) {
-  if (typeof window === "undefined") {
-    return () => {};
-  }
-
-  const handleStorage = () => onStoreChange();
-  const handleGuestOnboardingChange = () => onStoreChange();
-
-  window.addEventListener("storage", handleStorage);
-  window.addEventListener(GUEST_ONBOARDING_EVENT, handleGuestOnboardingChange);
-
-  return () => {
-    window.removeEventListener("storage", handleStorage);
-    window.removeEventListener(
-      GUEST_ONBOARDING_EVENT,
-      handleGuestOnboardingChange,
-    );
-  };
 }
 
 export function useGuestOnboardingComplete() {

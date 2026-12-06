@@ -1,8 +1,9 @@
 "use client";
 
 import { createPortal } from "react-dom";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useI18n } from "@/components/I18nProvider";
+import { useHasHydrated } from "@/lib/useHasHydrated";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -15,14 +16,24 @@ type InstallGateProps = {
 
 function isIosDevice() {
   if (typeof navigator === "undefined") return false;
-  return /iphone|ipad|ipod/i.test(navigator.userAgent);
+  return (
+    /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+    // iPadOS 13+ pretends to be a Mac; a Mac with a touch screen is an iPad.
+    (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+  );
 }
 
-function useHasHydrated() {
-  return useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
+function InstallCard({ text, children }: { text: string; children?: ReactNode }) {
+  const { t } = useI18n();
+
+  return (
+    <div className="rounded-[28px] border border-white/40 bg-white/88 p-5 shadow-[0_12px_40px_rgba(0,0,0,0.16)] backdrop-blur-md">
+      <p className="text-[10px] uppercase tracking-[0.35em] text-[#7b5d3c]">
+        {t("welcome.installBadge")}
+      </p>
+      <p className="mt-2 text-sm text-[#3b2b1c]">{text}</p>
+      {children}
+    </div>
   );
 }
 
@@ -183,65 +194,45 @@ export default function InstallGate({ onContinue }: InstallGateProps) {
     }
   }
 
+  // Not hydrated yet, or nothing installable detected: just the hint.
   if (!hydrated) {
-    return (
-      <div className="rounded-[28px] border border-white/40 bg-white/88 p-5 shadow-[0_12px_40px_rgba(0,0,0,0.16)] backdrop-blur-md">
-        <p className="text-[10px] uppercase tracking-[0.35em] text-[#7b5d3c]">
-          {t("welcome.installBadge")}
-        </p>
-        <p className="mt-2 text-sm text-[#3b2b1c]">
-          {t("welcome.installHint")}
-        </p>
-      </div>
-    );
+    return <InstallCard text={t("welcome.installHint")} />;
   }
 
   if (isIos) {
     return (
-      <div className="rounded-[28px] border border-white/40 bg-white/88 p-5 shadow-[0_12px_40px_rgba(0,0,0,0.16)] backdrop-blur-md">
-        <p className="text-[10px] uppercase tracking-[0.35em] text-[#7b5d3c]">
-          {t("welcome.installBadge")}
-        </p>
-        <p className="mt-2 text-sm text-[#3b2b1c]">
-          {t("welcome.iosInstallHint")}
-        </p>
-        <ol className="mt-4 grid gap-2 text-sm text-[#4b3827]">
-          {iosSteps.map((step, stepIndex) => (
-            <li
-              key={step}
-              className="grid grid-cols-[1fr_auto] items-center gap-3 rounded-2xl bg-[#faf7f2] px-4 py-3"
-            >
-              <span className="text-center leading-6">{step}</span>
-              {stepIndex === 0 ? (
-                <button
-                  type="button"
-                  aria-label={step}
-                  className="flex h-9 w-9 flex-none items-center justify-center rounded-full border border-[#cabaa6] bg-white text-[#1e140a] transition-transform hover:scale-105 active:scale-95"
-                >
-                  {renderIosStepIcon(stepIndex)}
-                </button>
-              ) : (
-                <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full border border-[#cabaa6] bg-white text-[#1e140a]">
-                  {renderIosStepIcon(stepIndex)}
-                </span>
-              )}
-            </li>
-          ))}
-        </ol>
+      <InstallCard text={t("welcome.iosInstallHint")}>
+      <ol className="mt-4 grid gap-2 text-sm text-[#4b3827]">
+        {iosSteps.map((step, stepIndex) => (
+          <li
+            key={step}
+            className="grid grid-cols-[1fr_auto] items-center gap-3 rounded-2xl bg-[#faf7f2] px-4 py-3"
+          >
+            <span className="text-center leading-6">{step}</span>
+            {stepIndex === 0 ? (
+              <button
+                type="button"
+                aria-label={step}
+                className="flex h-9 w-9 flex-none items-center justify-center rounded-full border border-[#cabaa6] bg-white text-[#1e140a] transition-transform hover:scale-105 active:scale-95"
+              >
+                {renderIosStepIcon(stepIndex)}
+              </button>
+            ) : (
+              <span className="flex h-9 w-9 flex-none items-center justify-center rounded-full border border-[#cabaa6] bg-white text-[#1e140a]">
+                {renderIosStepIcon(stepIndex)}
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
         {shareArrowCue}
-      </div>
+      </InstallCard>
     );
   }
 
   if (canPromptInstall) {
     return (
-      <div className="rounded-[28px] border border-white/40 bg-white/88 p-5 shadow-[0_12px_40px_rgba(0,0,0,0.16)] backdrop-blur-md">
-        <p className="text-[10px] uppercase tracking-[0.35em] text-[#7b5d3c]">
-          {t("welcome.installBadge")}
-        </p>
-        <p className="mt-2 text-sm text-[#3b2b1c]">
-          {t("welcome.installDescription")}
-        </p>
+      <InstallCard text={t("welcome.installDescription")}>
         <button
           type="button"
           onClick={handleInstall}
@@ -249,18 +240,9 @@ export default function InstallGate({ onContinue }: InstallGateProps) {
         >
           {t("welcome.installCta")}
         </button>
-      </div>
+      </InstallCard>
     );
   }
 
-  return (
-    <div className="rounded-[28px] border border-white/40 bg-white/88 p-5 shadow-[0_12px_40px_rgba(0,0,0,0.16)] backdrop-blur-md">
-      <p className="text-[10px] uppercase tracking-[0.35em] text-[#7b5d3c]">
-        {t("welcome.installBadge")}
-      </p>
-      <p className="mt-2 text-sm text-[#3b2b1c]">
-        {t("welcome.installHint")}
-      </p>
-    </div>
-  );
+  return <InstallCard text={t("welcome.installHint")} />;
 }

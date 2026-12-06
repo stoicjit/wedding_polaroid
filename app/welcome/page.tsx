@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, type MouseEvent } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import InstallGate from "@/components/InstallGate";
 import NameGate from "@/components/NameGate";
 import { useI18n } from "@/components/I18nProvider";
+import { useAppSettings } from "@/lib/useAppSettings";
+import { useHasHydrated } from "@/lib/useHasHydrated";
 import {
   loadGuestName,
   saveGuestName,
@@ -42,14 +44,6 @@ function isStandaloneMode() {
   );
 }
 
-function useHasHydrated() {
-  return useSyncExternalStore(
-    () => () => { },
-    () => true,
-    () => false,
-  );
-}
-
 export default function Welcome() {
   const router = useRouter();
   const { t } = useI18n();
@@ -57,6 +51,7 @@ export default function Welcome() {
   const [showLaunchSheet, setShowLaunchSheet] = useState(false);
   const [manualGreetingOpen, setManualGreetingOpen] = useState(false);
   const [name, setName] = useState(() => loadGuestName());
+  const settings = useAppSettings();
   const hydrated = useHasHydrated();
   const standalone = hydrated && isStandaloneMode();
 
@@ -69,18 +64,24 @@ export default function Welcome() {
   const activeName = name.trim();
   const showGreetingModal = manualGreetingOpen || (standalone && !onboardingComplete);
 
+  const openGreetingModal = () => {
+    setShowLaunchSheet(false);
+    setManualGreetingOpen(true);
+  };
+
   const openLaunchSheet = () => {
     if (onboardingComplete) {
       router.replace("/app");
       return;
     }
 
-    setShowLaunchSheet(true);
-  };
+    // installRequired (settings/app) defaults to true; only an explicit false skips the install step.
+    if (settings.loaded && !settings.installRequired) {
+      openGreetingModal();
+      return;
+    }
 
-  const openGreetingModal = () => {
-    setShowLaunchSheet(false);
-    setManualGreetingOpen(true);
+    setShowLaunchSheet(true);
   };
 
   const closeLaunchSheet = (event: MouseEvent<HTMLDivElement>) => {
@@ -95,7 +96,7 @@ export default function Welcome() {
     }
 
     saveGuestName(activeName);
-    saveGuestOnboardingComplete(true);
+    saveGuestOnboardingComplete();
     router.replace("/app");
   };
 
@@ -172,28 +173,6 @@ export default function Welcome() {
       {showGreetingModal ? (
         <div className={styles.overlay} role="presentation">
           <div className={styles.greetingSheet} role="dialog" aria-modal="true">
-            <div className={styles.greetingPolaroids}>
-              {polaroids.slice(0, 2).map((p, index) => (
-                <div
-                  key={`${p.src}-${index}`}
-                  className={styles.greetingPolaroidWrap}
-                  style={{ transform: `rotate(${p.rotate})` }}
-                >
-                  {/* <div className={styles.greetingPolaroid}>
-                    <div className={styles.greetingPolaroidImg}>
-                      <Image
-                        src={p.src}
-                        alt={t("welcome.photoAlt")}
-                        fill
-                        className={styles.img}
-                        sizes="110px"
-                      />
-                    </div>
-                  </div> */}
-                </div>
-              ))}
-            </div>
-
             <div className={styles.greetingCopy}>
               <p className={styles.greetingEyebrow}>{t("welcome.greetingEyebrow")}</p>
               <p className={styles.greetingText}>{t("welcome.greetingText")}</p>

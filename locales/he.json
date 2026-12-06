@@ -1,119 +1,96 @@
 {
-    "meta":  {
-                 "title":  "HaChatuna shel Idan veGurdeep",
-                 "description":  "Bruchim ha-baim la-chagigah"
-             },
-    "common":  {
-                   "languageLabel":  "Shafa",
-                   "english":  "Anglit",
-                   "french":  "Tzarfatit",
-                   "punjabi":  "Punjabi",
-                   "hebrew":  "Ivrit",
-                   "infoLabel":  "Meida",
-                   "closeLabel":  "Sgor"
-               },
-    "info":  {
-                 "eyebrow":  "Meida katsar",
-                 "title":  "Meida al ha-erev",
-                 "instructionsTitle":  "Eikh lehishtamesh ba-app",
-                 "instructionsBodyOne":  "Rak 20 tmunot mutarot le-khol orech.",
-                 "instructionsBodyTwo":  "Hosifu petek katsar le-khol tmuna lifnei she-tishtaf e im kulam.",
-                 "uploadTitle":  "Halon ha-alaha",
-                 "uploadBody":  "Yihyu lakhem 24 shaot le-haleot tmunot, kedei she-tukhlu la-share et haragaim ha-yafim be-nahat.",
-                 "instructionsBodyThree":  "Kedei lehorid tmuna, livchu lehitza arukah al ha-tmuna o tikshu al kizur ha-horda."
-             },
-    "welcome":  {
-                    "eyebrow":  "Bruchim ha-baim le-chagigah shel",
-                    "landingText":  "Ha-app shelakhem la-leylah kedei le-takeid ule-share rega\u0027im, polaroid akhar polaroid.",
-                    "landingSubText":  "Galeriyah meshutefet shel rega\u0027im polaroid.",
-                    "dateText":  "September 2026",
-                    "enter":  "Khnisah",
-                    "enterApp":  "Khnisah la-app",
-                    "installBadge":  "Kodem kol le-hatkhin",
-                    "installHint":  "Shamru et app ha-chatunah al masach ha-bayit le-chavayah kacha zormet.",
-                    "installDescription":  "Ha-dapdefan shelakhem yakhol le-hatkhin et ha-app mi-kan.",
-                    "installCta":  "Haskanat ha-app",
-                    "iosInstallHint":  "Al iPhone, pitkhu et share sheet u-vkharu Add to Home Screen.",
-                    "iosShareLabel":  "Safari Share",
-                    "iosStepOne":  "Tikshu al kizur ha-share be-Safari.",
-                    "iosStepTwo":  "Bkhru Add to Home Screen.",
-                    "iosStepThree":  "Petkhu et ha-app me-ha-ikon ha-chadash.",
-                    "greetingEyebrow":  "Bruchim ha-baim",
-                    "greetingText":  "Anachnu samechim me\u0027od she-atem kan.",
-                    "greetingSubText":  "Hoseifu et shimkhem kedei she-ha-tmunot shelkhem yeshukheru aleikhem kol ha-leylah.",
-                    "noteOne":  "Mutar ad 20 tmunot le-khol orech.",
-                    "noteTwo":  "Efshar le-hosif ktav kavtan le-khol tmuna.",
-                    "enterEvent":  "Khnisah",
-                    "photoAlt":  "Idan ve-Gurdeep"
-                },
-    "instructions":  {
-                         "eyebrow":  "Me\u0027at milim lifnei she-matkhilim",
-                         "titleLead":  "Lifnei she-nikhnasim le",
-                         "titleAccent":  "chagigah",
-                         "body":  "Efshar le-share ad 20 tmunot be-meshekh ha-erev. Kol zekher she-atem ma\u0027aleim nir\u0027e le-kulam kan, kedei she-ha-chagigah tish\u0027are chamah u-meshutefet.",
-                         "notes":  "Efshar le-takeid akhshav o lakhzor yoter me\u0027uchar u-le-halaot tmuna.",
-                         "nameTitle":  "Shimkha",
-                         "nameLabel":  "Shimkha",
-                         "enterEvent":  "Khnisah la-chagigah"
-                     },
-    "nameGate":  {
-                     "placeholder":  "Shimkha",
-                     "save":  "Shmirah"
-                 },
-    "app":  {
-                "loading":  "Tov...",
-                "placeholder":  "Zikhronot meshutafim yofiu kan karov.",
-                "linkedTo":  "Ha-tmunot yikoshru le-{name}.",
-                "linkPrompt":  "Hoseifu et shimkhem be-mesak ha-briut kedei le-kasher et ha-tmunot shelkhem."
-            },
-    "upload":  {
-                   "upload":  "Ha\u0027alah"
-               },
-    "guest":  "Orakh",
-    "capture":  {
-                    "cameraAccessHttps":  "Gisha le-matzlema dorkhes HTTPS o localhost. Be-telefon, pitkhu et ha-site ha-mufaal o manat HTTPS.",
-                    "cameraAccessUnsupported":  "Ha-dapdefan haze lo tomekh be-gisha chayah la-matzlema ba-heksher haze.",
-                    "cameraAccessNeeded":  "Nidreshet gisha le-matzlema kedei letsalem tmunot.",
-                    "noCameraFound":  "Lo nimtza matzlema ba-makhshir haze.",
-                    "cameraOpenFailed":  "Lo hitsalhnu liftorach et ha-matzlema.",
-                    "pleaseWait":  "Anu hamtinim rega ve-nasu shuv.",
-                    "cameraStillGettingReady":  "Ha-matzlema od mitkonenet.",
-                    "captureFailed":  "Lo hitsalhnu le-tzalam et ha-tmuna ha-zot.",
-                    "cameraOpening":  "Ha-matzlema nifetachat...",
-                    "uploadFromPhone":  "Haalaat tmuna me-ha-telefon",
-                    "takePhoto":  "Le-tzalam tmuna",
-                    "switchCamera":  "Halifat matzlema",
-                    "photoPreview":  "Tatzugah makdima shel ha-tmuna",
-                    "addNote":  "Hosafat petek",
-                    "notePlaceholder":  "Kitvu petek katsar...",
-                    "retake":  "Le-tzalam shuv",
-                    "sending":  "Sholeach...",
-                    "send":  "Shelicha",
-                    "uploadsChecking":  "Bodekim et matzav ha-haala...",
-                    "uploadsClosed":  "Ha-haalot sagurot le-akhshav.",
-                    "photoLimitReachedNotice":  "הגעתם למגבלת התמונות. תודה שבאתם ושיתפתם זיכרונות.",
-                    "noteTooLong":  "Hosifu petek ba-orekh shel ad {max} tavim.",
-                    "photoLimitReached":  "Mutarot rak {max} tmunot le-khol orakh.",
-                    "uploadFailed":  "Ha-haala nafshela. Nasu shuv."
-                },
-    "tabs":  {
-                 "capture":  "Tzilum",
-                 "gallery":  "Galeryah"
-             },
-    "gallery":  {
-                    "searchPlaceholder":  "Hifus lefi shem...",
-                    "clearSearch":  "Nikuy hifus",
-                    "sortBy":  "Miyun lefi",
-                    "sortPhotos":  "Miyun tmunot",
-                    "loadingPhotos":  "Toen tmunot...",
-                    "noUploadedPhotosYet":  "Adayin ein tmunot shehushlu",
-                    "photoBy":  "Tmuna me-et",
-                    "goBack":  "Hazara",
-                    "openPhoto":  "Ptihat tmuna",
-                    "newestToOldest":  "Me-hadash le-yashan",
-                    "oldestToNewest":  "Me-yashan le-chadash",
-                    "loadMore":  "Taen od",
-                    "loadingMore":  "Toen...",
-                    "noMore":  "Ein od tmunot"
-                }
+  "meta": {
+    "title": "HaChatuna shel Idan veGurdeep",
+    "description": "Bruchim ha-baim la-chagigah"
+  },
+  "common": {
+    "languageLabel": "Shafa",
+    "english": "Anglit",
+    "french": "Tzarfatit",
+    "punjabi": "Punjabi",
+    "hebrew": "Ivrit",
+    "infoLabel": "Meida",
+    "closeLabel": "Sgor"
+  },
+  "info": {
+    "eyebrow": "Meida katsar",
+    "title": "Meida al ha-erev",
+    "instructionsTitle": "Eikh lehishtamesh ba-app",
+    "instructionsBodyOne": "Rak 20 tmunot mutarot le-khol orech.",
+    "instructionsBodyTwo": "Hosifu petek katsar le-khol tmuna lifnei she-tishtaf e im kulam.",
+    "uploadTitle": "Halon ha-alaha",
+    "uploadBody": "Yihyu lakhem 24 shaot le-haleot tmunot, kedei she-tukhlu la-share et haragaim ha-yafim be-nahat.",
+    "instructionsBodyThree": "Kedei lehorid tmuna, livchu lehitza arukah al ha-tmuna o tikshu al kizur ha-horda."
+  },
+  "welcome": {
+    "eyebrow": "Bruchim ha-baim le-chagigah shel",
+    "landingText": "Ha-app shelakhem la-leylah kedei le-takeid ule-share rega'im, polaroid akhar polaroid.",
+    "dateText": "September 2026",
+    "enterApp": "Khnisah la-app",
+    "installBadge": "Kodem kol le-hatkhin",
+    "installHint": "Shamru et app ha-chatunah al masach ha-bayit le-chavayah kacha zormet.",
+    "installDescription": "Ha-dapdefan shelakhem yakhol le-hatkhin et ha-app mi-kan.",
+    "installCta": "Haskanat ha-app",
+    "iosInstallHint": "Al iPhone, pitkhu et share sheet u-vkharu Add to Home Screen.",
+    "iosStepOne": "Tikshu al kizur ha-share be-Safari.",
+    "iosStepTwo": "Bkhru Add to Home Screen.",
+    "iosStepThree": "Petkhu et ha-app me-ha-ikon ha-chadash.",
+    "greetingEyebrow": "Bruchim ha-baim",
+    "greetingText": "Anachnu samechim me'od she-atem kan.",
+    "greetingSubText": "Hoseifu et shimkhem kedei she-ha-tmunot shelkhem yeshukheru aleikhem kol ha-leylah.",
+    "noteOne": "Mutar ad 20 tmunot le-khol orech.",
+    "noteTwo": "Efshar le-hosif ktav kavtan le-khol tmuna.",
+    "enterEvent": "Khnisah",
+    "photoAlt": "Idan ve-Gurdeep"
+  },
+  "nameGate": {
+    "placeholder": "Shimkha",
+    "label": "Shimkha"
+  },
+  "guest": "Orakh",
+  "capture": {
+    "cameraAccessHttps": "Gisha le-matzlema dorkhes HTTPS o localhost. Be-telefon, pitkhu et ha-site ha-mufaal o manat HTTPS.",
+    "cameraAccessUnsupported": "Ha-dapdefan haze lo tomekh be-gisha chayah la-matzlema ba-heksher haze.",
+    "cameraAccessNeeded": "Nidreshet gisha le-matzlema kedei letsalem tmunot.",
+    "noCameraFound": "Lo nimtza matzlema ba-makhshir haze.",
+    "cameraOpenFailed": "Lo hitsalhnu liftorach et ha-matzlema.",
+    "pleaseWait": "Anu hamtinim rega ve-nasu shuv.",
+    "cameraStillGettingReady": "Ha-matzlema od mitkonenet.",
+    "captureFailed": "Lo hitsalhnu le-tzalam et ha-tmuna ha-zot.",
+    "cameraOpening": "Ha-matzlema nifetachat...",
+    "uploadFromPhone": "Haalaat tmuna me-ha-telefon",
+    "takePhoto": "Le-tzalam tmuna",
+    "switchCamera": "Halifat matzlema",
+    "photoPreview": "Tatzugah makdima shel ha-tmuna",
+    "addNote": "Hosafat petek",
+    "notePlaceholder": "Kitvu petek katsar...",
+    "retake": "Le-tzalam shuv",
+    "sending": "Sholeach...",
+    "send": "Shelicha",
+    "uploadsChecking": "Bodekim et matzav ha-haala...",
+    "uploadsClosed": "Ha-haalot sagurot le-akhshav.",
+    "photoLimitReachedNotice": "הגעתם למגבלת התמונות. תודה שבאתם ושיתפתם זיכרונות.",
+    "noteTooLong": "Hosifu petek ba-orekh shel ad {max} tavim.",
+    "photoLimitReached": "Mutarot rak {max} tmunot le-khol orakh.",
+    "uploadFailed": "Ha-haala nafshela. Nasu shuv.",
+    "signInFailed": "ההתחברות נכשלה. רענן את הדף ונסה שוב."
+  },
+  "tabs": {
+    "capture": "Tzilum",
+    "gallery": "Galeryah"
+  },
+  "gallery": {
+    "searchPlaceholder": "Hifus lefi shem...",
+    "clearSearch": "Nikuy hifus",
+    "sortBy": "Miyun lefi",
+    "sortPhotos": "Miyun tmunot",
+    "loadingPhotos": "Toen tmunot...",
+    "noUploadedPhotosYet": "Adayin ein tmunot shehushlu",
+    "photoBy": "Tmuna me-et",
+    "goBack": "Hazara",
+    "openPhoto": "Ptihat tmuna",
+    "newestToOldest": "Me-hadash le-yashan",
+    "oldestToNewest": "Me-yashan le-chadash",
+    "loadingMore": "Toen..."
+  }
 }

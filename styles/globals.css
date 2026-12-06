@@ -3,9 +3,6 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
-  --font-cormorant: "Cormorant Garamond";
-  --font-dm-sans: "DM Sans";
-  --font-imperial-script: "Imperial Script";
 }
 
 html,
@@ -22,8 +19,6 @@ body {
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -49,4 +44,9 @@ textarea,
 [contenteditable="true"] {
   -webkit-user-select: text;
   user-select: text;
+}
+
+/* Hide the floating info/language buttons while the fullscreen photo viewer is open */
+body[data-viewer-open] [data-global-fab] {
+  display: none;
 }

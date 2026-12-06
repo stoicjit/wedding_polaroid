@@ -23,9 +23,11 @@ import {
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import { useI18n } from "@/components/I18nProvider";
+import Icon from "@/components/Icons";
+import { useDebouncedValue } from "@/lib/useDebouncedValue";
 import styles from "./gallery.module.css";
 
-export type Photo = {
+type Photo = {
   id: string;
   src: string;
   thumbnailSrc?: string;
@@ -48,10 +50,12 @@ type SwipePoint = {
 
 const ROTATIONS = ["-1.5deg", "1.2deg", "-2deg", "1.8deg", "-1deg", "2.2deg"];
 const PAGE_SIZE = 12;
-const SORT_OPTIONS: Array<{ value: SortOrder }> = [
-  { value: "desc" },
-  { value: "asc" },
-];
+const SEARCH_LIMIT = 60;
+const SORT_OPTIONS: SortOrder[] = ["desc", "asc"];
+const SORT_LABEL_KEYS: Record<SortOrder, string> = {
+  desc: "gallery.newestToOldest",
+  asc: "gallery.oldestToNewest",
+};
 
 function resolvePhotoUrl(data: Record<string, unknown>) {
   const candidates = [
@@ -72,31 +76,6 @@ function resolveThumbnailUrl(data: Record<string, unknown>) {
   return candidates.find((value) => typeof value === "string" && value.trim()) as
     | string
     | undefined;
-}
-
-function resolvePhotoTime(data: Record<string, unknown>) {
-  const value = data.createdAt;
-
-  if (typeof value === "string" && value.trim()) {
-    return value;
-  }
-
-  if (typeof value === "number") {
-    return new Date(value).toLocaleTimeString([], {
-      hour: "numeric",
-      minute: "2-digit",
-    });
-  }
-
-  if (value && typeof value === "object" && "toDate" in value) {
-    const timestamp = value as Timestamp;
-    return timestamp.toDate().toLocaleTimeString([], {
-      hour: "numeric",
-      minute: "2-digit",
-    });
-  }
-
-  return "";
 }
 
 function resolvePhotoTimestamp(value: unknown): number | undefined {
@@ -126,6 +105,8 @@ function toPhoto(
     return null;
   }
 
+  const createdAt = resolvePhotoTimestamp(data.createdAt);
+
   return {
     id: docSnapshot.id,
     src,
@@ -134,8 +115,14 @@ function toPhoto(
       typeof data.name === "string" && data.name.trim() ? data.name : "Guest",
     note:
       typeof data.note === "string" && data.note.trim() ? data.note : "",
-    time: resolvePhotoTime(data),
-    createdAt: resolvePhotoTimestamp(data.createdAt),
+    time:
+      createdAt === undefined
+        ? ""
+        : new Date(createdAt).toLocaleTimeString([], {
+            hour: "numeric",
+            minute: "2-digit",
+          }),
+    createdAt,
     ownerUid:
       typeof data.ownerUid === "string" && data.ownerUid.trim()
         ? data.ownerUid
@@ -143,7 +130,7 @@ function toPhoto(
   } satisfies Photo;
 }
 
-export default function GalleryTab() {
+export default function GalleryTab({ active }: { active: boolean }) {
   const { t } = useI18n();
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
@@ -168,15 +155,10 @@ export default function GalleryTab() {
   const swipeStartRef = useRef<SwipePoint | null>(null);
   const pendingForwardAdvanceRef = useRef<number | null>(null);
   const localSortChangeRef = useRef(false);
-  const searchTerm = query.trim().toLowerCase();
+  // Debounced so we don't fire a Firestore query on every keystroke.
+  const searchTerm = useDebouncedValue(query.trim().toLowerCase(), 300);
 
-  const sortLabel =
-    t(
-      sortOrder === "desc"
-        ? "gallery.newestToOldest"
-        : "gallery.oldestToNewest",
-    ) ??
-    t("gallery.newestToOldest");
+  const sortLabel = t(SORT_LABEL_KEYS[sortOrder]);
 
   useEffect(() => {
     const handlePointerDown = (event: MouseEvent | TouchEvent) => {
@@ -340,6 +322,7 @@ export default function GalleryTab() {
           orderBy("nameLower"),
           startAt(searchTerm),
           endAt(`${searchTerm}\uf8ff`),
+          limit(SEARCH_LIMIT),
         );
 
         const snapshot = await getDocs(searchQuery);
@@ -372,6 +355,17 @@ export default function GalleryTab() {
   const isLoading = searchTerm ? searchLoading : loading;
   const viewerPhotos = viewerMode === "search" ? searchResults : photos;
   const selected = selectedIndex !== null ? viewerPhotos[selectedIndex] ?? null : null;
+  const viewerOpen = active && selected !== null;
+
+  // Tells globals.css to hide the floating info/language buttons so they can't cover the viewer's buttons.
+  useEffect(() => {
+    if (!viewerOpen) return undefined;
+
+    document.body.dataset.viewerOpen = "true";
+    return () => {
+      delete document.body.dataset.viewerOpen;
+    };
+  }, [viewerOpen]);
 
   useEffect(() => {
     const pendingIndex = pendingForwardAdvanceRef.current;
@@ -392,12 +386,6 @@ export default function GalleryTab() {
       setSelectedIndex(pendingIndex + 1);
     }
   }, [photos.length, selectedIndex, viewerMode]);
-
-  useEffect(() => {
-    if (selectedIndex === null || viewerMode !== "photos") {
-      pendingForwardAdvanceRef.current = null;
-    }
-  }, [selectedIndex, viewerMode]);
 
   function openPhoto(photo: Photo) {
     const currentList = searchTerm ? searchResults : photos;
@@ -531,8 +519,8 @@ export default function GalleryTab() {
     }
   }
 
-  async function handleCopySelectedPhoto() {
-    if (!selected?.src) return;
+  function openSelectedPhotoOriginal() {
+    if (!selected) return;
 
     window.open(selected.src, "_blank", "noopener,noreferrer");
   }
@@ -541,11 +529,7 @@ export default function GalleryTab() {
     <>
       <div className={styles.searchWrap}>
         <div className={styles.searchInner}>
-          <i
-            className="ti ti-search"
-            aria-hidden="true"
-            style={{ fontSize: 16, color: "#b87333", flexShrink: 0 }}
-          />
+          <Icon name="search" style={{ fontSize: 16, color: "#b87333" }} />
           <input
             type="text"
             className={styles.searchInput}
@@ -560,53 +544,49 @@ export default function GalleryTab() {
               onClick={() => setQuery("")}
               aria-label={t("gallery.clearSearch")}
             >
-              <i className="ti ti-x" aria-hidden="true" />
+              <Icon name="x" />
             </button>
           ) : null}
         </div>
 
-        <div className={styles.sortRow} ref={sortMenuRef}>
-          <button
-            type="button"
-            className={styles.sortButton}
-            onClick={() => setSortMenuOpen((current) => !current)}
-            aria-haspopup="menu"
-            aria-expanded={sortMenuOpen}
-            aria-label={t("gallery.sortBy")}
-          >
-            <span>{t("gallery.sortBy")}</span>
-            <span className={styles.sortButtonValue}>{sortLabel}</span>
-            <i className="ti ti-chevron-down" aria-hidden="true" />
-          </button>
-
-          {sortMenuOpen ? (
-            <div
-              className={styles.sortDropdown}
-              role="menu"
-              aria-label={t("gallery.sortPhotos")}
+        {!searchTerm ? (
+          <div className={styles.sortRow} ref={sortMenuRef}>
+            <button
+              type="button"
+              className={styles.sortButton}
+              onClick={() => setSortMenuOpen((current) => !current)}
+              aria-haspopup="menu"
+              aria-expanded={sortMenuOpen}
+              aria-label={t("gallery.sortBy")}
             >
-              {SORT_OPTIONS.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  className={`${styles.sortOption} ${
-                    sortOrder === option.value ? styles.sortOptionActive : ""
-                  }`}
-                  onClick={() => {
-                    changeSortOrder(option.value);
-                  }}
-                  role="menuitem"
-                >
-                  {t(
-                    option.value === "desc"
-                      ? "gallery.newestToOldest"
-                      : "gallery.oldestToNewest",
-                  )}
-                </button>
-              ))}
-            </div>
-          ) : null}
-        </div>
+              <span>{t("gallery.sortBy")}</span>
+              <span className={styles.sortButtonValue}>{sortLabel}</span>
+              <Icon name="chevronDown" />
+            </button>
+
+            {sortMenuOpen ? (
+              <div
+                className={styles.sortDropdown}
+                role="menu"
+                aria-label={t("gallery.sortPhotos")}
+              >
+                {SORT_OPTIONS.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    className={`${styles.sortOption} ${
+                      sortOrder === option ? styles.sortOptionActive : ""
+                    }`}
+                    onClick={() => changeSortOrder(option)}
+                    role="menuitem"
+                  >
+                    {t(SORT_LABEL_KEYS[option])}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
       <div className={styles.galleryScroll} ref={galleryScrollRef}>
@@ -616,11 +596,7 @@ export default function GalleryTab() {
           </div>
         ) : filtered.length === 0 ? (
           <div className={styles.emptyState}>
-            <i
-              className="ti ti-mood-sad"
-              aria-hidden="true"
-              style={{ fontSize: 32, color: "#e2d0b8" }}
-            />
+            <Icon name="moodSad" style={{ fontSize: 32, color: "#e2d0b8" }} />
             <p>{t("gallery.noUploadedPhotosYet")}</p>
           </div>
         ) : (
@@ -641,19 +617,13 @@ export default function GalleryTab() {
                   aria-label={`${t("gallery.photoBy")} ${displayName(photo.name)}`}
                 >
                   <div className={styles.polaroidImg}>
-                    {photo.src ? (
-                      <Image
-                        src={photo.thumbnailSrc || photo.src}
-                        alt={`${t("gallery.photoBy")} ${displayName(photo.name)}`}
-                        fill
-                        className={styles.polaroidImgFill}
-                        sizes="140px"
-                      />
-                    ) : (
-                      <div className={styles.polaroidPlaceholder}>
-                        <i className="ti ti-photo" aria-hidden="true" />
-                      </div>
-                    )}
+                    <Image
+                      src={photo.thumbnailSrc || photo.src}
+                      alt={`${t("gallery.photoBy")} ${displayName(photo.name)}`}
+                      fill
+                      className={styles.polaroidImgFill}
+                      sizes="140px"
+                    />
                   </div>
                   <p
                     className={`${styles.polaroidNote} ${
@@ -725,18 +695,17 @@ export default function GalleryTab() {
           <button
             type="button"
             className={styles.fsSaveOverlay}
-            onClick={() => void handleCopySelectedPhoto()}
+            onClick={openSelectedPhotoOriginal}
             aria-label={t("gallery.openPhoto")}
           >
-            <Image
-              src="/download-icon.svg"
-              alt=""
+            <svg
+              viewBox="0 -960 960 960"
               aria-hidden="true"
               className={styles.fsSaveIcon}
-              width={24}
-              height={24}
-              unoptimized
-            />
+              fill="currentColor"
+            >
+              <path d="M480-320 280-520l56-58 104 104v-326h80v326l104-104 56 58-200 200ZM240-160q-33 0-56.5-23.5T160-240v-120h80v120h480v-120h80v120q0 33-23.5 56.5T720-160H240Z" />
+            </svg>
           </button>
 
           <div
@@ -751,21 +720,13 @@ export default function GalleryTab() {
             onAnimationEnd={() => setViewerTransition(null)}
           >
             <div className={styles.fsImg}>
-              {selected.src ? (
-                <Image
-                  src={selected.src}
-                  alt={`${t("gallery.photoBy")} ${displayName(selected.name)}`}
-                  fill
-                  className={styles.polaroidImgFill}
-                  sizes="100vw"
-                />
-              ) : (
-                <i
-                  className="ti ti-photo"
-                  aria-hidden="true"
-                  style={{ fontSize: 48, color: "rgba(30,20,10,0.15)" }}
-                />
-              )}
+              <Image
+                src={selected.src}
+                alt={`${t("gallery.photoBy")} ${displayName(selected.name)}`}
+                fill
+                className={styles.polaroidImgFill}
+                sizes="100vw"
+              />
             </div>
 
             <div className={styles.fsBody}>

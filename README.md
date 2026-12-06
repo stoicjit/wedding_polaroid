@@ -35,18 +35,20 @@ Open the app at `http://localhost:3000`.
 ```bash
 npm run dev
 npm run build
-npm run start:prod
+npm run start
 npm run lint
 ```
 
 - `dev` starts the local Next.js dev server.
 - `build` creates a production build.
-- `start:prod` runs the built app.
+- `start` runs the built app (run `build` first).
 - `lint` runs ESLint.
+
+To test from a phone on your LAN, put `ALLOWED_DEV_ORIGINS=192.168.x.x` in `.env.local`.
 
 ## App Flow
 
-1. `/` redirects to `/welcome`.
+1. `/` redirects to `/welcome` (configured in `next.config.ts`).
 2. Guests land on the welcome screen and enter their name.
 3. The app stores onboarding state and the guest name in `localStorage`.
 4. Guests enter `/app`, where they can switch between Capture and Gallery tabs.
@@ -56,7 +58,6 @@ npm run lint
 
 - `/` - redirects to the welcome experience
 - `/welcome` - entry screen and guest onboarding
-- `/instructions` - redirects to the right place based on onboarding state
 - `/app` - main capture and gallery experience
 
 ## Capture and Gallery
@@ -75,10 +76,19 @@ The app currently uses the Firebase config in [`lib/firebase.ts`](./lib/firebase
 It reads and writes to:
 
 - Firestore `photos` collection
-- Firestore `settings/app` document for upload enablement
+- Firestore `settings/app` document for runtime flags (see below)
 - Firebase Storage under `photos/{uid}/...`
 
 The app signs users in anonymously through Firebase Auth.
+
+## Runtime flags (`settings/app` in Firestore)
+
+Edit these in the Firebase console, no redeploy needed. The document is read-only for clients.
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `uploadsEnabled` | boolean | Must be exactly `true` for guests to upload. Missing or `false` closes uploads (the security rules enforce the same). |
+| `installRequired` | boolean | Defaults to required. Set to `false` to let guests skip the "install the app" step. |
 
 ## Localization
 
@@ -101,6 +111,8 @@ Language selection is handled through the shared i18n provider and the language 
 - [`lib/guest.ts`](./lib/guest.ts) - guest name and onboarding persistence
 - [`lib/i18n.ts`](./lib/i18n.ts) - dictionary loading and translation helpers
 - [`lib/useAnonymousAuth.ts`](./lib/useAnonymousAuth.ts) - anonymous Firebase sign-in
+- [`lib/useAppSettings.ts`](./lib/useAppSettings.ts) - live `settings/app` flags
+- [`components/Icons.tsx`](./components/Icons.tsx) - the inline SVG icon set (no icon CDNs)
 
 ## Notes
 

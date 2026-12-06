@@ -11,7 +11,7 @@ export type TranslationDictionary = (typeof dictionaries)[Locale];
 export const defaultLocale: Locale = "en";
 
 export function isLocale(value: string): value is Locale {
-  return value in dictionaries;
+  return Object.prototype.hasOwnProperty.call(dictionaries, value);
 }
 
 export function getDictionary(locale: Locale): TranslationDictionary {

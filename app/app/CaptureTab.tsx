@@ -6,8 +6,7 @@ import Image from "next/image";
 import {
   addDoc,
   collection,
-  doc,
-  getDocs,
+  getCountFromServer,
   onSnapshot,
   query as firestoreQuery,
   serverTimestamp,
@@ -22,6 +21,8 @@ import {
   isPhotoNoteValid,
 } from "@/lib/photos";
 import { useAnonymousAuth } from "@/lib/useAnonymousAuth";
+import { useAppSettings } from "@/lib/useAppSettings";
+import Icon from "@/components/Icons";
 import { useI18n } from "@/components/I18nProvider";
 import styles from "./gallery.module.css";
 
@@ -66,7 +67,7 @@ function formatText(template: string, replacements: Record<string, string>) {
   );
 }
 
-export default function CaptureTab() {
+export default function CaptureTab({ active }: { active: boolean }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -79,11 +80,15 @@ export default function CaptureTab() {
   const [note, setNote] = useState("");
   const [sendError, setSendError] = useState("");
   const [photoCount, setPhotoCount] = useState(0);
-  const [uploadsEnabled, setUploadsEnabled] = useState(false);
-  const [uploadsStatusLoaded, setUploadsStatusLoaded] = useState(false);
   const guestName = useGuestName();
-  const { currentUid, authReady } = useAnonymousAuth();
+  const { currentUid, authReady, authError } = useAnonymousAuth();
+  const { loaded: uploadsStatusLoaded, uploadsEnabled } = useAppSettings();
   const { t } = useI18n();
+  // Keep the latest `t` in a ref so switching language doesn't restart the camera.
+  const tRef = useRef(t);
+  useEffect(() => {
+    tRef.current = t;
+  }, [t]);
 
   useEffect(() => {
     let cancelled = false;
@@ -100,7 +105,8 @@ export default function CaptureTab() {
     }
 
     async function startCamera() {
-      if (!uploadsEnabled) {
+      // Release the camera whenever this tab isn't visible, uploads are closed, or a photo is being edited.
+      if (!active || !uploadsEnabled) {
         stopCameraStream();
         return;
       }
@@ -115,12 +121,12 @@ export default function CaptureTab() {
       }
 
       if (!window.isSecureContext) {
-        setCameraError(t("capture.cameraAccessHttps"));
+        setCameraError(tRef.current("capture.cameraAccessHttps"));
         return;
       }
 
       if (!navigator.mediaDevices?.getUserMedia) {
-        setCameraError(t("capture.cameraAccessUnsupported"));
+        setCameraError(tRef.current("capture.cameraAccessUnsupported"));
         return;
       }
 
@@ -153,10 +159,10 @@ export default function CaptureTab() {
 
         setCameraError(
           error instanceof Error && error.name === "NotAllowedError"
-            ? t("capture.cameraAccessNeeded")
+            ? tRef.current("capture.cameraAccessNeeded")
             : error instanceof Error && error.name === "NotFoundError"
-              ? t("capture.noCameraFound")
-              : t("capture.cameraOpenFailed"),
+              ? tRef.current("capture.noCameraFound")
+              : tRef.current("capture.cameraOpenFailed"),
         );
       }
     }
@@ -167,7 +173,7 @@ export default function CaptureTab() {
       cancelled = true;
       stopCameraStream();
     };
-  }, [facingMode, selectedFile, t, uploadsEnabled]);
+  }, [active, facingMode, selectedFile, uploadsEnabled]);
 
   useEffect(() => {
     if (!authReady || !currentUid) return undefined;
@@ -191,24 +197,6 @@ export default function CaptureTab() {
   }, [authReady, currentUid]);
 
   useEffect(() => {
-    const settingsRef = doc(db, "settings", "app");
-
-    const unsubscribe = onSnapshot(
-      settingsRef,
-      (snapshot) => {
-        setUploadsEnabled(snapshot.exists() && snapshot.data().uploadsEnabled !== false);
-        setUploadsStatusLoaded(true);
-      },
-      () => {
-        setUploadsEnabled(false);
-        setUploadsStatusLoaded(true);
-      },
-    );
-
-    return () => unsubscribe();
-  }, []);
-
-  useEffect(() => {
     return () => {
       if (previewUrl) {
         URL.revokeObjectURL(previewUrl);
@@ -216,11 +204,8 @@ export default function CaptureTab() {
     };
   }, [previewUrl]);
 
+  // The previewUrl effect above revokes the old object URL whenever it changes.
   function resetDraft() {
-    if (previewUrl) {
-      URL.revokeObjectURL(previewUrl);
-    }
-
     setSelectedFile(null);
     setPreviewUrl("");
     setNote("");
@@ -233,11 +218,15 @@ export default function CaptureTab() {
       return;
     }
 
+    if (limitReached) return;
+
     fileInputRef.current?.click();
   }
 
-  async function handleUpload(event: ChangeEvent<HTMLInputElement>) {
+  function handleUpload(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
+    // Reset so picking the same photo twice in a row still fires onChange.
+    event.target.value = "";
     if (!file) return;
 
     if (!uploadsEnabled) {
@@ -263,7 +252,7 @@ export default function CaptureTab() {
       return;
     }
 
-    if (!videoRef.current || !cameraReady) return;
+    if (limitReached || !videoRef.current || !cameraReady) return;
 
     const video = videoRef.current;
     const canvas = document.createElement("canvas");
@@ -302,10 +291,6 @@ export default function CaptureTab() {
     });
     const objectUrl = URL.createObjectURL(blob);
 
-    if (previewUrl) {
-      URL.revokeObjectURL(previewUrl);
-    }
-
     setSelectedFile(file);
     setPreviewUrl(objectUrl);
     setNote("");
@@ -319,8 +304,8 @@ export default function CaptureTab() {
     );
   }
 
-  const limitReached = authReady && currentUid ? photoCount >= MAX_PHOTO_UPLOADS : false;
-  const remainingPhotos = authReady && currentUid ? Math.max(MAX_PHOTO_UPLOADS - photoCount, 0) : MAX_PHOTO_UPLOADS;
+  const limitReached = authReady && photoCount >= MAX_PHOTO_UPLOADS;
+  const remainingPhotos = authReady ? Math.max(MAX_PHOTO_UPLOADS - photoCount, 0) : MAX_PHOTO_UPLOADS;
   const remainingCountLabel = `${remainingPhotos}/${MAX_PHOTO_UPLOADS}`;
   const uploadsBlocked = !uploadsStatusLoaded || !uploadsEnabled;
   const showThankYouCard = limitReached || (uploadsStatusLoaded && !uploadsEnabled);
@@ -349,9 +334,9 @@ export default function CaptureTab() {
         collection(db, "photos"),
         where("ownerUid", "==", currentUid),
       );
-      const existingPhotosSnapshot = await getDocs(existingPhotosQuery);
+      const existingCount = (await getCountFromServer(existingPhotosQuery)).data().count;
 
-      if (existingPhotosSnapshot.size >= MAX_PHOTO_UPLOADS) {
+      if (existingCount >= MAX_PHOTO_UPLOADS) {
         setSendError(
           formatText(t("capture.photoLimitReached"), {
             max: String(MAX_PHOTO_UPLOADS),
@@ -422,6 +407,8 @@ export default function CaptureTab() {
                     ? t("capture.uploadsClosed")
                     : t("capture.uploadsChecking")}
                 </div>
+              ) : authError ? (
+                <div className={styles.cameraMessage}>{t("capture.signInFailed")}</div>
               ) : cameraError ? (
                 <div className={styles.cameraMessage}>{cameraError}</div>
               ) : cameraReady ? (
@@ -451,16 +438,10 @@ export default function CaptureTab() {
               className={styles.uploadThumb}
               onClick={handleUploadTrigger}
               aria-label={t("capture.uploadFromPhone")}
-              disabled={uploading || !authReady || uploadsBlocked}
+              disabled={uploading || !authReady || uploadsBlocked || limitReached}
             >
-              <span
-                className={styles.uploadThumbIcon}
-                aria-hidden="true"
-                style={{
-                  fontVariationSettings: "'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24",
-                }}
-              >
-                photo_library
+              <span className={styles.uploadThumbIcon} aria-hidden="true">
+                <Icon name="photo" />
               </span>
             </button>
 
@@ -469,7 +450,7 @@ export default function CaptureTab() {
               className={styles.shutterBtn}
               onClick={handleCapture}
               aria-label={t("capture.takePhoto")}
-              disabled={uploading || !authReady || !cameraReady || uploadsBlocked}
+              disabled={uploading || !authReady || !cameraReady || uploadsBlocked || limitReached}
             >
               <div className={styles.shutterInner} />
             </button>

@@ -25,16 +25,13 @@
   "welcome": {
     "eyebrow": "Welcome to the celebration of",
     "landingText": "Your app for the night to capture and share moments, one polaroid at a time.",
-    "landingSubText": "A shared gallery of polaroid moments.",
     "dateText": "September 2026",
-    "enter": "Enter",
     "enterApp": "Enter app",
     "installBadge": "Install first",
     "installHint": "Keep the wedding app on your home screen for the smoothest experience.",
     "installDescription": "Your browser can install this app right from here.",
     "installCta": "Install app",
     "iosInstallHint": "On iPhone, open the share sheet and choose Add to Home Screen.",
-    "iosShareLabel": "Safari Share",
     "iosStepOne": "Tap the Share button in Safari.",
     "iosStepTwo": "Choose Add to Home Screen.",
     "iosStepThree": "Open the app from the new icon.",
@@ -46,28 +43,9 @@
     "enterEvent": "Enter",
     "photoAlt": "Idan and Gurdeep"
   },
-  "instructions": {
-    "eyebrow": "A few gentle notes",
-    "titleLead": "Before you step into",
-    "titleAccent": "the celebration",
-    "body": "You can share up to 20 photos from the night. Every memory you post is visible to everyone here, so the celebration stays beautifully shared.",
-    "notes": "Take a photo now or come back later to upload one.",
-    "nameTitle": "Your name",
-    "nameLabel": "Your name",
-    "enterEvent": "Enter the celebration"
-  },
   "nameGate": {
     "placeholder": "Your name",
-    "save": "Save"
-  },
-  "app": {
-    "loading": "Loading...",
-    "placeholder": "Shared memories will appear here soon.",
-    "linkedTo": "Photos will be linked to {name}.",
-    "linkPrompt": "Add your name in the greeting so your photos are paired with you."
-  },
-  "upload": {
-    "upload": "Upload"
+    "label": "Your name"
   },
   "guest": "Guest",
   "capture": {
@@ -94,7 +72,8 @@
     "photoLimitReachedNotice": "Thank you for coming and sharing these beautiful memories with us.",
     "noteTooLong": "Add a note up to {max} characters.",
     "photoLimitReached": "Only {max} photos are allowed per guest.",
-    "uploadFailed": "Upload failed. Please try again."
+    "uploadFailed": "Upload failed. Please try again.",
+    "signInFailed": "Couldn't sign in. Reload the page and try again."
   },
   "tabs": {
     "capture": "Capture",
@@ -112,8 +91,6 @@
     "openPhoto": "Open photo",
     "newestToOldest": "Newest to oldest",
     "oldestToNewest": "Oldest to newest",
-    "loadMore": "Load more",
-    "loadingMore": "Loading...",
-    "noMore": "No more photos"
+    "loadingMore": "Loading..."
   }
 }

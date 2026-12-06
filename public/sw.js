@@ -21,8 +21,7 @@ self.addEventListener("fetch", (event) => {
     requestUrl.pathname === "/_next/image";
   const isFirebasePhoto =
     event.request.destination === "image" &&
-    (requestUrl.hostname === "firebasestorage.googleapis.com" ||
-      requestUrl.hostname === "storage.googleapis.com");
+    requestUrl.hostname === "firebasestorage.googleapis.com";
 
   if (
     event.request.destination === "image" &&
@@ -66,8 +65,6 @@ self.addEventListener("fetch", (event) => {
 
     event.respondWith(responsePromise);
     event.waitUntil(responsePromise.then(() => cacheWrite, () => undefined));
-    return;
   }
-
-  event.respondWith(fetch(event.request));
+  // Everything else: no respondWith, so the browser handles it normally.
 });

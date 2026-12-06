@@ -1,119 +1,96 @@
 {
-    "meta":  {
-                 "title":  "Mariage d\u0027Idan et Gurdeep",
-                 "description":  "Bienvenue à la célébration"
-             },
-    "common":  {
-                   "languageLabel":  "Langue",
-                   "english":  "Anglais",
-                   "french":  "Français",
-                   "punjabi":  "Punjabi",
-                   "hebrew":  "Hébreu",
-                   "infoLabel":  "Informations",
-                   "closeLabel":  "Fermer"
-               },
-    "info":  {
-                 "eyebrow":  "Informations",
-                 "title":  "Infos de l\u0027application",
-                 "instructionsTitle":  "Comment utiliser l\u0027appli",
-                 "instructionsBodyOne":  "Seulement 20 photos sont autorisées par invité.",
-                 "instructionsBodyTwo":  "Ajoutez une courte note a chaque photo avant de la partager avec tout le monde.",
-                 "uploadTitle":  "Fenêtre d\u0027envoi",
-                 "uploadBody":  "Vous aurez une fenêtre de 24 heures pour envoyer vos photos, afin de partager vos plus beaux moments sans vous presser.",
-                 "instructionsBodyThree":  "Pour télécharger une photo, appuyez longuement sur l\u0027image ou touchez le bouton de téléchargement."
-             },
-    "welcome":  {
-                    "eyebrow":  "Bienvenue à la célébration",
-                    "landingText":  "Votre appli pour la soirée afin de capturer et de partager les moments, une photo polaroid à la fois.",
-                    "landingSubText":  "Une galerie partagée de moments polaroid.",
-                    "dateText":  "Septembre 2026",
-                    "enter":  "Entrer",
-                    "enterApp":  "Entrer dans l\u0027appli",
-                    "installBadge":  "Installer d\u0027abord",
-                    "installHint":  "Gardez l\u0027appli de mariage sur l\u0027écran d\u0027accueil pour une expérience plus fluide.",
-                    "installDescription":  "Votre navigateur peut installer cette appli directement ici.",
-                    "installCta":  "Installer l\u0027appli",
-                    "iosInstallHint":  "Sur iPhone, ouvrez la feuille de partage puis choisissez Ajouter à l\u0027écran d\u0027accueil.",
-                    "iosShareLabel":  "Partage Safari",
-                    "iosStepOne":  "Touchez le bouton Partager dans Safari.",
-                    "iosStepTwo":  "Choisissez Ajouter à l\u0027écran d\u0027accueil.",
-                    "iosStepThree":  "Ouvrez l\u0027appli depuis la nouvelle icône.",
-                    "greetingEyebrow":  "Bienvenue",
-                    "greetingText":  "Nous sommes tellement heureux de vous avoir ici.",
-                    "greetingSubText":  "Ajoutez votre nom pour que vos photos restent associées à vous tout au long de la soirée.",
-                    "noteOne":  "20 photos max par personne.",
-                    "noteTwo":  "Vous pouvez ajouter une note à chaque photo.",
-                    "enterEvent":  "Entrer",
-                    "photoAlt":  "Idan et Gurdeep"
-                },
-    "instructions":  {
-                         "eyebrow":  "Quelques mots avant de commencer",
-                         "titleLead":  "Avant d\u0027entrer dans",
-                         "titleAccent":  "la célébration",
-                         "body":  "Vous pouvez partager jusqu\u0027à 20 photos pendant la soirée. Chaque souvenir publié est visible par tout le monde ici, pour que la célébration reste chaleureuse et partagée.",
-                         "notes":  "Prenez une photo maintenant ou revenez plus tard pour en téléverser une.",
-                         "nameTitle":  "Votre nom",
-                         "nameLabel":  "Votre nom",
-                         "enterEvent":  "Entrer dans la célébration"
-                     },
-    "nameGate":  {
-                     "placeholder":  "Votre nom",
-                     "save":  "Enregistrer"
-                 },
-    "app":  {
-                "loading":  "Chargement...",
-                "placeholder":  "Les souvenirs partagés apparaîtront bientôt ici.",
-                "linkedTo":  "Les photos seront associées à {name}.",
-                "linkPrompt":  "Ajoutez votre nom dans le message de bienvenue pour associer vos photos."
-            },
-    "upload":  {
-                   "upload":  "Téléverser"
-               },
-    "guest":  "Invité",
-    "capture":  {
-                    "cameraAccessHttps":  "L\u0027accès à la caméra nécessite HTTPS ou localhost. Sur un téléphone, ouvrez le site déployé ou un tunnel HTTPS.",
-                    "cameraAccessUnsupported":  "Ce navigateur ne prend pas en charge l\u0027accès direct à la caméra dans ce contexte.",
-                    "cameraAccessNeeded":  "L\u0027accès à la caméra est nécessaire pour prendre des photos.",
-                    "noCameraFound":  "Aucune caméra n\u0027a été trouvée sur cet appareil.",
-                    "cameraOpenFailed":  "Nous n\u0027avons pas pu ouvrir la caméra.",
-                    "pleaseWait":  "Veuillez patienter un instant et réessayer.",
-                    "cameraStillGettingReady":  "La caméra est encore en cours de préparation.",
-                    "captureFailed":  "Nous n\u0027avons pas pu capturer cette photo.",
-                    "cameraOpening":  "Ouverture de la caméra...",
-                    "uploadFromPhone":  "Téléverser une photo depuis le téléphone",
-                    "takePhoto":  "Prendre une photo",
-                    "switchCamera":  "Changer de caméra",
-                    "photoPreview":  "Aperçu de la photo",
-                    "addNote":  "Ajouter une note",
-                    "notePlaceholder":  "Écrivez une courte note...",
-                    "retake":  "Reprendre",
-                    "sending":  "Envoi...",
-                    "send":  "Envoyer",
-                    "uploadsChecking":  "Verification du statut d'envoi...",
-                    "uploadsClosed":  "Les envois sont fermes pour le moment.",
-                    "photoLimitReachedNotice":  "Vous avez atteint la limite de photos. Merci d'être venu et d'avoir partagé vos souvenirs.",
-                    "noteTooLong":  "Ajoutez une note de {max} caractères maximum.",
-                    "photoLimitReached":  "Seulement {max} photos sont autorisées par invité.",
-                    "uploadFailed":  "Le téléversement a échoué. Veuillez réessayer."
-                },
-    "tabs":  {
-                 "capture":  "Capture",
-                 "gallery":  "Galerie"
-             },
-    "gallery":  {
-                    "searchPlaceholder":  "Rechercher par nom...",
-                    "clearSearch":  "Effacer la recherche",
-                    "sortBy":  "Trier par",
-                    "sortPhotos":  "Trier les photos",
-                    "loadingPhotos":  "Chargement des photos...",
-                    "noUploadedPhotosYet":  "Aucune photo téléversée pour le moment",
-                    "photoBy":  "Photo de",
-                    "goBack":  "Retour",
-                    "openPhoto":  "Ouvrir la photo",
-                    "newestToOldest":  "Du plus récent au plus ancien",
-                    "oldestToNewest":  "Du plus ancien au plus récent",
-                    "loadMore":  "Charger plus",
-                    "loadingMore":  "Chargement...",
-                    "noMore":  "Plus de photos"
-                }
+  "meta": {
+    "title": "Mariage d'Idan et Gurdeep",
+    "description": "Bienvenue à la célébration"
+  },
+  "common": {
+    "languageLabel": "Langue",
+    "english": "Anglais",
+    "french": "Français",
+    "punjabi": "Punjabi",
+    "hebrew": "Hébreu",
+    "infoLabel": "Informations",
+    "closeLabel": "Fermer"
+  },
+  "info": {
+    "eyebrow": "Informations",
+    "title": "Infos de l'application",
+    "instructionsTitle": "Comment utiliser l'appli",
+    "instructionsBodyOne": "Seulement 20 photos sont autorisées par invité.",
+    "instructionsBodyTwo": "Ajoutez une courte note a chaque photo avant de la partager avec tout le monde.",
+    "uploadTitle": "Fenêtre d'envoi",
+    "uploadBody": "Vous aurez une fenêtre de 24 heures pour envoyer vos photos, afin de partager vos plus beaux moments sans vous presser.",
+    "instructionsBodyThree": "Pour télécharger une photo, appuyez longuement sur l'image ou touchez le bouton de téléchargement."
+  },
+  "welcome": {
+    "eyebrow": "Bienvenue à la célébration",
+    "landingText": "Votre appli pour la soirée afin de capturer et de partager les moments, une photo polaroid à la fois.",
+    "dateText": "Septembre 2026",
+    "enterApp": "Entrer dans l'appli",
+    "installBadge": "Installer d'abord",
+    "installHint": "Gardez l'appli de mariage sur l'écran d'accueil pour une expérience plus fluide.",
+    "installDescription": "Votre navigateur peut installer cette appli directement ici.",
+    "installCta": "Installer l'appli",
+    "iosInstallHint": "Sur iPhone, ouvrez la feuille de partage puis choisissez Ajouter à l'écran d'accueil.",
+    "iosStepOne": "Touchez le bouton Partager dans Safari.",
+    "iosStepTwo": "Choisissez Ajouter à l'écran d'accueil.",
+    "iosStepThree": "Ouvrez l'appli depuis la nouvelle icône.",
+    "greetingEyebrow": "Bienvenue",
+    "greetingText": "Nous sommes tellement heureux de vous avoir ici.",
+    "greetingSubText": "Ajoutez votre nom pour que vos photos restent associées à vous tout au long de la soirée.",
+    "noteOne": "20 photos max par personne.",
+    "noteTwo": "Vous pouvez ajouter une note à chaque photo.",
+    "enterEvent": "Entrer",
+    "photoAlt": "Idan et Gurdeep"
+  },
+  "nameGate": {
+    "placeholder": "Votre nom",
+    "label": "Votre nom"
+  },
+  "guest": "Invité",
+  "capture": {
+    "cameraAccessHttps": "L'accès à la caméra nécessite HTTPS ou localhost. Sur un téléphone, ouvrez le site déployé ou un tunnel HTTPS.",
+    "cameraAccessUnsupported": "Ce navigateur ne prend pas en charge l'accès direct à la caméra dans ce contexte.",
+    "cameraAccessNeeded": "L'accès à la caméra est nécessaire pour prendre des photos.",
+    "noCameraFound": "Aucune caméra n'a été trouvée sur cet appareil.",
+    "cameraOpenFailed": "Nous n'avons pas pu ouvrir la caméra.",
+    "pleaseWait": "Veuillez patienter un instant et réessayer.",
+    "cameraStillGettingReady": "La caméra est encore en cours de préparation.",
+    "captureFailed": "Nous n'avons pas pu capturer cette photo.",
+    "cameraOpening": "Ouverture de la caméra...",
+    "uploadFromPhone": "Téléverser une photo depuis le téléphone",
+    "takePhoto": "Prendre une photo",
+    "switchCamera": "Changer de caméra",
+    "photoPreview": "Aperçu de la photo",
+    "addNote": "Ajouter une note",
+    "notePlaceholder": "Écrivez une courte note...",
+    "retake": "Reprendre",
+    "sending": "Envoi...",
+    "send": "Envoyer",
+    "uploadsChecking": "Verification du statut d'envoi...",
+    "uploadsClosed": "Les envois sont fermes pour le moment.",
+    "photoLimitReachedNotice": "Vous avez atteint la limite de photos. Merci d'être venu et d'avoir partagé vos souvenirs.",
+    "noteTooLong": "Ajoutez une note de {max} caractères maximum.",
+    "photoLimitReached": "Seulement {max} photos sont autorisées par invité.",
+    "uploadFailed": "Le téléversement a échoué. Veuillez réessayer.",
+    "signInFailed": "Connexion impossible. Rechargez la page et réessayez."
+  },
+  "tabs": {
+    "capture": "Capture",
+    "gallery": "Galerie"
+  },
+  "gallery": {
+    "searchPlaceholder": "Rechercher par nom...",
+    "clearSearch": "Effacer la recherche",
+    "sortBy": "Trier par",
+    "sortPhotos": "Trier les photos",
+    "loadingPhotos": "Chargement des photos...",
+    "noUploadedPhotosYet": "Aucune photo téléversée pour le moment",
+    "photoBy": "Photo de",
+    "goBack": "Retour",
+    "openPhoto": "Ouvrir la photo",
+    "newestToOldest": "Du plus récent au plus ancien",
+    "oldestToNewest": "Du plus ancien au plus récent",
+    "loadingMore": "Chargement..."
+  }
 }

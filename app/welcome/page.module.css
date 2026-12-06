@@ -91,33 +91,6 @@
   gap: 18px;
 }
 
-.greetingPolaroids {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 14px;
-}
-
-.greetingPolaroidWrap {
-  width: 150px;
-}
-
-.greetingPolaroid {
-  background: rgba(255, 255, 255, 0.95);
-  padding: 10px;
-  padding-bottom: 20px;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.14);
-}
-
-.greetingPolaroidImg {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  overflow: hidden;
-  background: #f5efe6;
-}
-
 .greetingCopy {
   display: grid;
   gap: 12px;
@@ -219,17 +192,6 @@
   line-height: 1.12;
   max-width: 18ch;
   text-wrap: balance;
-}
-
-.landingSubText {
-  font-family: var(--font-dm-sans);
-  font-size: clamp(0.98rem, 1.2vw, 1.12rem);
-  font-weight: 400;
-  color: #4b3827;
-  line-height: 1.48;
-  max-width: 28ch;
-  text-wrap: balance;
-  margin-top: 6px;
 }
 
 .dateText {

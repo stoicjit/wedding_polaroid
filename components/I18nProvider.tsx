@@ -6,7 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useState,
+  useSyncExternalStore,
 } from "react";
 import {
   defaultLocale,
@@ -25,23 +25,44 @@ type I18nContextValue = {
 const I18nContext = createContext<I18nContextValue | null>(null);
 
 const STORAGE_KEY = "locale";
+const LOCALE_EVENT = "localechange";
+const RTL_LOCALES: Locale[] = ["he"];
+
+function subscribe(onStoreChange: () => void) {
+  window.addEventListener("storage", onStoreChange);
+  window.addEventListener(LOCALE_EVENT, onStoreChange);
+
+  return () => {
+    window.removeEventListener("storage", onStoreChange);
+    window.removeEventListener(LOCALE_EVENT, onStoreChange);
+  };
+}
+
+function readLocale(): Locale {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved && isLocale(saved) ? saved : defaultLocale;
+  } catch {
+    return defaultLocale;
+  }
+}
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(defaultLocale);
+  // Server and first client render use the default locale; the saved one applies right after hydration.
+  const locale = useSyncExternalStore(subscribe, readLocale, () => defaultLocale);
 
   useEffect(() => {
-    const savedLocale = localStorage.getItem(STORAGE_KEY);
-    if (savedLocale && isLocale(savedLocale) && savedLocale !== locale) {
-      const frame = requestAnimationFrame(() => {
-        setLocaleState(savedLocale);
-      });
-      return () => cancelAnimationFrame(frame);
-    }
+    document.documentElement.lang = locale;
+    document.documentElement.dir = RTL_LOCALES.includes(locale) ? "rtl" : "ltr";
   }, [locale]);
 
   const setLocale = useCallback((nextLocale: Locale) => {
-    setLocaleState(nextLocale);
-    localStorage.setItem(STORAGE_KEY, nextLocale);
+    try {
+      localStorage.setItem(STORAGE_KEY, nextLocale);
+    } catch {
+      // Private mode etc.: the choice just won't persist.
+    }
+    window.dispatchEvent(new Event(LOCALE_EVENT));
   }, []);
 
   const dictionary = useMemo(() => getDictionary(locale), [locale]);
