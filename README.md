@@ -90,6 +90,18 @@ Edit these in the Firebase console, no redeploy needed. The document is read-onl
 | `uploadsEnabled` | boolean | Must be exactly `true` for guests to upload. Missing or `false` closes uploads (the security rules enforce the same). |
 | `installRequired` | boolean | Defaults to required. Set to `false` to let guests skip the "install the app" step. |
 
+## Security rules
+
+`firestore.rules` and `storage.rules` are not deployed by the app; paste them into the Firebase console (or deploy with the Firebase CLI).
+
+- A photo document id must be `<uid>_<slot>` with slot 0-19, and documents can't be updated or deleted. That is what enforces the 20-photos-per-guest limit on the server.
+- A photo's `url` / `thumbnailUrl` must point at that guest's own file for that slot in this project's bucket (the bucket name is written in `firestore.rules`; change it for a new project).
+- Storage only accepts `photos/<uid>/<slot>` and `photos/<uid>/<slot>-thumb.jpg`, images only, under 25 MB.
+- Before upload the app downscales photos to 2560px on the long side (JPEG, quality 0.88) and makes a 480px thumbnail; if a photo can't be decoded in the browser, the original is uploaded as is.
+
+Test the rules locally with `npm run test:rules` (needs Java for the Firebase emulators). `firebase.json` also lets you deploy them with `firebase deploy --only firestore:rules,storage`.
+- **Deploy order when updating an existing event: ship the app first, then the rules.** The old app creates random ids, which the new rules reject.
+
 ## Localization
 
 Translations live in [`locales/`](./locales):

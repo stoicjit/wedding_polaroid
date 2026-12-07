@@ -4,12 +4,12 @@ import type { ChangeEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import {
-  addDoc,
   collection,
-  getCountFromServer,
+  doc,
   onSnapshot,
   query as firestoreQuery,
   serverTimestamp,
+  setDoc,
   where,
 } from "firebase/firestore";
 import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
@@ -17,8 +17,11 @@ import { db, storage } from "@/lib/firebase";
 import { useGuestName } from "@/lib/guest";
 import {
   MAX_NOTE_LENGTH,
+  MAX_NAME_LENGTH,
   MAX_PHOTO_UPLOADS,
+  findFreePhotoSlot,
   isPhotoNoteValid,
+  photoDocId,
 } from "@/lib/photos";
 import { useAnonymousAuth } from "@/lib/useAnonymousAuth";
 import { useAppSettings } from "@/lib/useAppSettings";
@@ -34,29 +37,53 @@ async function canvasToBlob(canvas: HTMLCanvasElement) {
   });
 }
 
-async function createGalleryThumbnail(file: File): Promise<Blob | null> {
+// Guests' photos are shown on phones, so there is no point storing 12 MB originals.
+const MAX_UPLOAD_DIMENSION = 2560;
+const UPLOAD_JPEG_QUALITY = 0.88;
+const KEEP_AS_IS_MAX_BYTES = 3 * 1024 * 1024;
+const THUMBNAIL_DIMENSION = 480;
+const THUMBNAIL_JPEG_QUALITY = 0.76;
+
+function renderJpeg(bitmap: ImageBitmap, maxDimension: number, quality: number) {
+  const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+
+  const context = canvas.getContext("2d");
+  if (!context) return Promise.resolve<Blob | null>(null);
+
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return new Promise<Blob | null>((resolve) => {
+    canvas.toBlob((blob) => resolve(blob), "image/jpeg", quality);
+  });
+}
+
+/**
+ * Decodes the photo once and returns the file to store (downscaled when it is large) plus a small thumbnail.
+ * Every failure falls back to the untouched original, so a photo that can't be decoded here still uploads.
+ */
+async function prepareImages(file: File): Promise<{ original: Blob; thumbnail: Blob | null }> {
   try {
     const bitmap = await createImageBitmap(file);
     try {
-      const maxDimension = 480;
-      const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-      canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+      let original: Blob = file;
+      const needsResize = Math.max(bitmap.width, bitmap.height) > MAX_UPLOAD_DIMENSION;
 
-      const context = canvas.getContext("2d");
-      if (!context) return null;
+      if (needsResize || file.size > KEEP_AS_IS_MAX_BYTES) {
+        const resized = await renderJpeg(bitmap, MAX_UPLOAD_DIMENSION, UPLOAD_JPEG_QUALITY);
+        if (resized && resized.size < file.size) {
+          original = resized;
+        }
+      }
 
-      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      return await new Promise<Blob | null>((resolve) => {
-        canvas.toBlob((blob) => resolve(blob), "image/jpeg", 0.76);
-      });
+      const thumbnail = await renderJpeg(bitmap, THUMBNAIL_DIMENSION, THUMBNAIL_JPEG_QUALITY);
+      return { original, thumbnail };
     } finally {
       bitmap.close();
     }
   } catch {
-    // Keep uploads working on browsers or formats that cannot be decoded here.
-    return null;
+    return { original: file, thumbnail: null };
   }
 }
 
@@ -79,7 +106,9 @@ export default function CaptureTab({ active }: { active: boolean }) {
   const [previewUrl, setPreviewUrl] = useState("");
   const [note, setNote] = useState("");
   const [sendError, setSendError] = useState("");
-  const [photoCount, setPhotoCount] = useState(0);
+  // Ids of this guest's photo documents (live), used for the limit and to pick a free upload slot.
+  const [ownPhotoIds, setOwnPhotoIds] = useState<string[]>([]);
+  const photoCount = ownPhotoIds.length;
   const guestName = useGuestName();
   const { currentUid, authReady, authError } = useAnonymousAuth();
   const { loaded: uploadsStatusLoaded, uploadsEnabled } = useAppSettings();
@@ -186,10 +215,10 @@ export default function CaptureTab({ active }: { active: boolean }) {
     const unsubscribe = onSnapshot(
       photosQuery,
       (snapshot) => {
-        setPhotoCount(snapshot.size);
+        setOwnPhotoIds(snapshot.docs.map((photoDoc) => photoDoc.id));
       },
       () => {
-        setPhotoCount(0);
+        setOwnPhotoIds([]);
       },
     );
 
@@ -330,13 +359,10 @@ export default function CaptureTab({ active }: { active: boolean }) {
     setSendError("");
 
     try {
-      const existingPhotosQuery = firestoreQuery(
-        collection(db, "photos"),
-        where("ownerUid", "==", currentUid),
-      );
-      const existingCount = (await getCountFromServer(existingPhotosQuery)).data().count;
+      // The limit is also enforced by the Firestore rules (see photoDocId in lib/photos.ts).
+      const slot = findFreePhotoSlot(currentUid, ownPhotoIds);
 
-      if (existingCount >= MAX_PHOTO_UPLOADS) {
+      if (slot === null) {
         setSendError(
           formatText(t("capture.photoLimitReached"), {
             max: String(MAX_PHOTO_UPLOADS),
@@ -345,19 +371,19 @@ export default function CaptureTab({ active }: { active: boolean }) {
         return;
       }
 
-      const safeFileName = selectedFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-      const uploadId = `${Date.now()}-${safeFileName}`;
-      const filePath = `photos/${currentUid}/${uploadId}`;
+      const filePath = `photos/${currentUid}/${slot}`;
       const storageRef = ref(storage, filePath);
-      const thumbnailBlob = await createGalleryThumbnail(selectedFile);
+      const { original, thumbnail: thumbnailBlob } = await prepareImages(selectedFile);
 
-      await uploadBytes(storageRef, selectedFile);
+      await uploadBytes(storageRef, original, {
+        contentType: original.type.startsWith("image/") ? original.type : "image/jpeg",
+      });
       const url = await getDownloadURL(storageRef);
 
       let thumbnailUrl: string | undefined;
       if (thumbnailBlob) {
         try {
-          const thumbnailRef = ref(storage, `photos/${currentUid}/${uploadId}-thumb.jpg`);
+          const thumbnailRef = ref(storage, `${filePath}-thumb.jpg`);
           await uploadBytes(thumbnailRef, thumbnailBlob, {
             contentType: "image/jpeg",
             cacheControl: "public,max-age=31536000,immutable",
@@ -368,10 +394,12 @@ export default function CaptureTab({ active }: { active: boolean }) {
         }
       }
 
-      await addDoc(collection(db, "photos"), {
+      const photoName = guestName.trim().slice(0, MAX_NAME_LENGTH) || "Guest";
+
+      await setDoc(doc(db, "photos", photoDocId(currentUid, slot)), {
         ownerUid: currentUid,
-        name: guestName.trim() || "Guest",
-        nameLower: (guestName.trim() || "Guest").toLowerCase(),
+        name: photoName,
+        nameLower: photoName.toLowerCase(),
         url,
         ...(thumbnailUrl ? { thumbnailUrl } : {}),
         note: trimmedNote,

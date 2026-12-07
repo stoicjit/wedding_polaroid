@@ -10,12 +10,20 @@ service firebase.storage {
       return firestore.get(/databases/(default)/documents/settings/app).data.uploadsEnabled == true;
     }
 
-    match /photos/{userId}/{allPaths=**} {
+    // Guests may only write "<slot>" and "<slot>-thumb.jpg" (slot 0-19) inside their own folder,
+    // so a guest can never store more than 40 files. Older files with other names stay readable.
+    // Writing the same slot again is allowed (it lets a failed upload be retried), deleting is not.
+    match /photos/{userId}/{fileName} {
       allow read: if true;
-      allow create: if signedIn()
+
+      allow create, update: if signedIn()
         && request.auth.uid == userId
-        && uploadsEnabled();
-      allow update, delete: if false;
+        && uploadsEnabled()
+        && fileName.matches('([0-9]|1[0-9])(-thumb\\.jpg)?')
+        && request.resource.size < 25 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+
+      allow delete: if false;
     }
   }
 }

@@ -58,8 +58,8 @@ export const metadata: Metadata = {
     title: "Our Night!",
   },
   icons: {
-    icon: "/app_icon.jpg",
-    apple: "/app_icon.jpg",
+    icon: "/icons/icon-192.png",
+    apple: "/icons/apple-touch-icon.png",
   },
 };
 

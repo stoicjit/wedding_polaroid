@@ -2,8 +2,7 @@
 
 import { useId } from "react";
 import { useI18n } from "@/components/I18nProvider";
-
-const MAX_NAME_LENGTH = 40;
+import { MAX_NAME_LENGTH } from "@/lib/photos";
 
 type NameGateProps = {
   value: string;

@@ -6,13 +6,16 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isOwner() {
-      return signedIn() && resource.data.ownerUid == request.auth.uid;
-    }
-
     function uploadsEnabled() {
       return exists(/databases/$(database)/documents/settings/app)
         && get(/databases/$(database)/documents/settings/app).data.uploadsEnabled == true;
+    }
+
+    // The only URLs a photo document may point to: this guest's own file for this slot in our bucket.
+    // Firebase download URLs look like https://firebasestorage.googleapis.com/v0/b/<bucket>/o/photos%2F<uid>%2F<slot>?alt=media&token=...
+    function photoUrlPrefix(photoId) {
+      return 'https://firebasestorage\\.googleapis\\.com/v0/b/wedding-memory-app-46ee4\\.firebasestorage\\.app/o/photos%2F'
+        + request.auth.uid + '%2F' + photoId.split('_')[1];
     }
 
     match /settings/{settingId} {
@@ -23,18 +26,30 @@ service cloud.firestore {
     match /photos/{photoId} {
       allow read: if true;
 
+      // Photo ids must be "<uid>_<slot>" with slot 0-19 (see photoDocId in lib/photos.ts).
+      // A document can only be created once and never updated, so each guest can have at most 20 photos.
       allow create: if signedIn()
         && uploadsEnabled()
+        && photoId.matches(request.auth.uid + '_([0-9]|1[0-9])')
+        && request.resource.data.keys().hasAll(['ownerUid', 'name', 'nameLower', 'url', 'note', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['ownerUid', 'name', 'nameLower', 'url', 'thumbnailUrl', 'note', 'createdAt'])
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 40
+        && request.resource.data.nameLower is string
+        && request.resource.data.nameLower.size() <= 80
         && request.resource.data.url is string
-        && (request.resource.data.createdAt == request.time
-          || request.resource.data.createdAt is timestamp)
+        && request.resource.data.url.matches(photoUrlPrefix(photoId) + '\\?.*')
+        && (!('thumbnailUrl' in request.resource.data)
+          || (request.resource.data.thumbnailUrl is string
+            && request.resource.data.thumbnailUrl.matches(photoUrlPrefix(photoId) + '-thumb\\.jpg\\?.*')))
         && request.resource.data.note is string
         && request.resource.data.note.size() > 0
-        && request.resource.data.note.size() <= 120;
+        && request.resource.data.note.size() <= 30
+        && request.resource.data.createdAt == request.time;
 
-      allow update: if false;
+      allow update, delete: if false;
     }
   }
 }
